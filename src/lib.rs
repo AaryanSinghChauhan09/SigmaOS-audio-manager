@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-//! SigmaOS-mint-audio-manager: mint audio manager component model.
+//! SigmaOS-audio-manager: mint audio manager component model.
 //!
 //! Real implementation: managers, events, validation, deterministic storage.
 //! Replaces the placeholder stub.

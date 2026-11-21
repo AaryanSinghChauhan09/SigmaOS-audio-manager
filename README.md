@@ -1,4 +1,4 @@
-# SigmaOS-mint-audio-manager
+# SigmaOS-audio-manager
 
 Audio manager for SigmaOS inspired by Linux Mint
 

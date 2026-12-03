@@ -1,6 +1,6 @@
 # SigmaOS-audio-manager
 
-Audio manager for SigmaOS inspired by Linux Mint
+Audio manager for SigmaOS SigmaOS-native component
 
 - **Category:** Utilities
 - **Engine:** audio_manager

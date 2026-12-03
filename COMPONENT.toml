@@ -3,7 +3,7 @@ name = "SigmaOS-audio-manager"
 tier = 2
 stability = "beta"
 language = "rust"
-description = "Audio manager for SigmaOS inspired by Linux Mint"
+description = "Audio manager for SigmaOS SigmaOS-native component"
 upstream = []
 
 [contract]

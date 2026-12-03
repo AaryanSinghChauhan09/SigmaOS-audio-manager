@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! SigmaOS-audio-manager: mint audio manager component model.
 //!
 //! Real implementation: managers, events, validation, deterministic storage.

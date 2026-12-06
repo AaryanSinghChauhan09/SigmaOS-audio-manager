@@ -3,5 +3,5 @@
 version = 4
 
 [[package]]
-name = "SigmaOS-mint-audio-manager"
+name = "SigmaOS-audio-manager"
 version = "0.1.0"

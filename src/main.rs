@@ -1,20 +1,22 @@
-//! SigmaOS-audio-manager — CLI over the persistent manager store.
+// SPDX-License-Identifier: GPL-3.0-or-later
+//! sigmaos-audio-manager — PipeWire/PulseAudio control via pactl.
 //!
 //! Commands:
-//!   manager add <id> <name> [kind] [detail]
-//!   manager list
-//!   event add <id> <subject> [detail] [timestamp]
-//!   event list
-//!   stats
-//!
-//! Store location: `--store PATH`, `$SIGMAOS_AUDIO_MANAGER_STORE`, else
-//! `$XDG_STATE_HOME/sigmaos/audio-manager.db`.
+//!   sinks | sources                 list devices
+//!   default-sink|get                show default sink
+//!   default-source|get              show default source
+//!   set-default-sink <name>
+//!   set-default-source <name>
+//!   volume get <sink>               volume percent
+//!   volume set <sink> <%>
+//!   volume adjust <sink> <±%>
+//!   mute get <sink>
+//!   mute set <sink> <on|off>
+//!   suspend <on|off>
 
-use std::path::PathBuf;
 use std::process::ExitCode;
-use std::time::{SystemTime, UNIX_EPOCH};
 
-use sigmaos_audio_manager::{Event, Manager, MintAudioManager};
+use sigmaos_audio_manager::AudioManager;
 
 fn fail(msg: impl std::fmt::Display) -> ExitCode {
     eprintln!("sigmaos-audio-manager: {msg}");
@@ -23,53 +25,17 @@ fn fail(msg: impl std::fmt::Display) -> ExitCode {
 
 fn usage() -> ! {
     eprintln!(
-        "usage: sigmaos-audio-manager [--store PATH] <command>\n\
+        "usage: sigmaos-audio-manager <command>\n\
          \n\
          commands:\n\
-         \x20 manager add <id> <name> [kind] [detail]\n\
-         \x20 manager list\n\
-         \x20 event add <id> <subject> [detail] [timestamp]\n\
-         \x20 event list\n\
-         \x20 stats"
+         \x20 sinks | sources\n\
+         \x20 default-sink | default-source\n\
+         \x20 set-default-sink <name> | set-default-source <name>\n\
+         \x20 volume get|set|adjust <sink> [value]\n\
+         \x20 mute get|set <sink> [on|off]\n\
+         \x20 suspend <on|off>"
     );
     std::process::exit(2);
-}
-
-fn store_path(args: &[String]) -> Result<(PathBuf, Vec<String>), ExitCode> {
-    let mut path = std::env::var("SIGMAOS_AUDIO_MANAGER_STORE")
-        .map(PathBuf::from)
-        .ok()
-        .or_else(|| {
-            std::env::var("XDG_STATE_HOME")
-                .ok()
-                .map(|d| PathBuf::from(d).join("sigmaos/audio-manager.db"))
-        })
-        .or_else(|| {
-            std::env::var("HOME")
-                .ok()
-                .map(|h| PathBuf::from(h).join(".local/state/sigmaos/audio-manager.db"))
-        })
-        .unwrap_or_else(|| PathBuf::from("audio-manager.db"));
-    let mut rest = Vec::new();
-    let mut it = args.iter();
-    while let Some(a) = it.next() {
-        if a == "--store" {
-            match it.next() {
-                Some(p) => path = PathBuf::from(p),
-                None => return Err(fail("--store requires a path")),
-            }
-        } else {
-            rest.push(a.clone());
-        }
-    }
-    Ok((path, rest))
-}
-
-fn now() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or(0)
 }
 
 fn main() -> ExitCode {
@@ -77,88 +43,143 @@ fn main() -> ExitCode {
     if args.iter().any(|a| a == "--help" || a == "-h") {
         usage();
     }
-    let (path, rest) = match store_path(&args) {
-        Ok(v) => v,
-        Err(code) => return code,
+    let mgr = AudioManager::new();
+    let Some(cmd) = args.first().map(String::as_str) else {
+        usage()
     };
-    let mut store = match MintAudioManager::load_from(&path) {
-        Ok(s) => s,
-        Err(e) => return fail(format!("cannot load {}: {e}", path.display())),
-    };
-    let (cmd, rest) = match rest.split_first() {
-        Some((c, sub)) => (c.as_str(), sub),
-        None => usage(),
-    };
+    let rest = &args[1..];
 
-    let mut dirty = false;
     match cmd {
-        "manager" => match rest.first().map(String::as_str) {
-            Some("add") => {
-                let (id, name) = match (rest.get(1), rest.get(2)) {
-                    (Some(i), Some(n)) => (i.clone(), n.clone()),
-                    _ => usage(),
-                };
-                let kind = rest.get(3).cloned().unwrap_or_else(|| "default".into());
-                let detail = rest.get(4).cloned().unwrap_or_default();
-                match store.add_manager(Manager {
-                    id,
-                    name,
-                    kind,
-                    detail,
-                }) {
-                    Ok(()) => dirty = true,
-                    Err(e) => return fail(e),
+        "sinks" | "sources" => {
+            let res = if cmd == "sinks" {
+                mgr.sinks()
+            } else {
+                mgr.sources()
+            };
+            match res {
+                Ok(devs) => {
+                    for d in &devs {
+                        println!("{}\t{}\t{}\t{}", d.index, d.name, d.sample_spec, d.state);
+                    }
+                    ExitCode::SUCCESS
                 }
+                Err(e) => fail(e),
             }
-            Some("list") => {
-                for it in store.managers() {
-                    println!("{}\t{}\t{}\t{}", it.id, it.name, it.kind, it.detail);
+        }
+        "default-sink" | "default-source" => {
+            let res = if cmd == "default-sink" {
+                mgr.default_sink()
+            } else {
+                mgr.default_source()
+            };
+            match res {
+                Ok(name) => {
+                    println!("{name}");
+                    ExitCode::SUCCESS
                 }
+                Err(e) => fail(e),
             }
-            _ => usage(),
-        },
-        "event" => match rest.first().map(String::as_str) {
-            Some("add") => {
-                let (id, subject) = match (rest.get(1), rest.get(2)) {
-                    (Some(i), Some(s)) => (i.clone(), s.clone()),
-                    _ => usage(),
-                };
-                let detail = rest.get(3).cloned().unwrap_or_default();
-                let timestamp = match rest.get(4) {
-                    Some(t) => match t.parse::<u64>() {
+        }
+        "set-default-sink" | "set-default-source" => {
+            let Some(name) = rest.first() else { usage() };
+            let res = if cmd == "set-default-sink" {
+                mgr.set_default_sink(name)
+            } else {
+                mgr.set_default_source(name)
+            };
+            match res {
+                Ok(()) => ExitCode::SUCCESS,
+                Err(e) => fail(e),
+            }
+        }
+        "volume" => {
+            let Some(sub) = rest.first().map(String::as_str) else {
+                usage()
+            };
+            match sub {
+                "get" => {
+                    let Some(sink) = rest.get(1) else { usage() };
+                    match mgr.sink_volume(sink) {
+                        Ok(v) => {
+                            println!("{v}%");
+                            ExitCode::SUCCESS
+                        }
+                        Err(e) => fail(e),
+                    }
+                }
+                "set" => {
+                    let (Some(sink), Some(val)) = (rest.get(1), rest.get(2)) else {
+                        usage()
+                    };
+                    let pct = match val.trim_end_matches('%').parse::<u32>() {
                         Ok(v) => v,
-                        Err(_) => return fail(format!("invalid timestamp: {t}")),
-                    },
-                    None => now(),
-                };
-                match store.add_event(Event {
-                    id,
-                    subject,
-                    detail,
-                    timestamp,
-                }) {
-                    Ok(()) => dirty = true,
-                    Err(e) => return fail(e),
+                        Err(_) => return fail(format!("bad volume {val}")),
+                    };
+                    match mgr.set_sink_volume(sink, pct) {
+                        Ok(()) => ExitCode::SUCCESS,
+                        Err(e) => fail(e),
+                    }
                 }
-            }
-            Some("list") => {
-                for e in store.events() {
-                    println!("{}\t{}\t{}\t{}", e.id, e.subject, e.timestamp, e.detail);
+                "adjust" => {
+                    let (Some(sink), Some(val)) = (rest.get(1), rest.get(2)) else {
+                        usage()
+                    };
+                    let delta = match val.parse::<i32>() {
+                        Ok(v) => v,
+                        Err(_) => return fail(format!("bad delta {val}")),
+                    };
+                    match mgr.adjust_sink_volume(sink, delta) {
+                        Ok(()) => ExitCode::SUCCESS,
+                        Err(e) => fail(e),
+                    }
                 }
+                _ => usage(),
             }
-            _ => usage(),
-        },
-        "stats" => {
-            println!("managers: {}", store.manager_count());
-            println!("events: {}", store.event_count());
+        }
+        "mute" => {
+            let Some(sub) = rest.first().map(String::as_str) else {
+                usage()
+            };
+            match sub {
+                "get" => {
+                    let Some(sink) = rest.get(1) else { usage() };
+                    match mgr.sink_mute(sink) {
+                        Ok(m) => {
+                            println!("{}", if m { "muted" } else { "unmuted" });
+                            ExitCode::SUCCESS
+                        }
+                        Err(e) => fail(e),
+                    }
+                }
+                "set" => {
+                    let (Some(sink), Some(val)) = (rest.get(1), rest.get(2)) else {
+                        usage()
+                    };
+                    let mute = match val.as_str() {
+                        "on" | "1" | "true" => true,
+                        "off" | "0" | "false" => false,
+                        _ => return fail(format!("bad mute value {val}")),
+                    };
+                    match mgr.set_sink_mute(sink, mute) {
+                        Ok(()) => ExitCode::SUCCESS,
+                        Err(e) => fail(e),
+                    }
+                }
+                _ => usage(),
+            }
+        }
+        "suspend" => {
+            let Some(val) = rest.first() else { usage() };
+            let sus = match val.as_str() {
+                "on" | "1" | "true" => true,
+                "off" | "0" | "false" => false,
+                _ => return fail(format!("bad suspend value {val}")),
+            };
+            match mgr.suspend(sus) {
+                Ok(()) => ExitCode::SUCCESS,
+                Err(e) => fail(e),
+            }
         }
         _ => usage(),
     }
-
-    if dirty {
-        if let Err(e) = store.save_to(&path) {
-            return fail(format!("cannot save {}: {e}", path.display()));
-        }
-    }
-    ExitCode::SUCCESS
 }

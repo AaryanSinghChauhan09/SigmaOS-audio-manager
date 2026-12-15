@@ -24,9 +24,7 @@ fn fail(msg: impl std::fmt::Display) -> ExitCode {
     ExitCode::FAILURE
 }
 
-fn usage() -> ! {
-    eprintln!(
-        "usage: sigmaos-audio-manager <command>\n\
+const USAGE: &str = "usage: sigmaos-audio-manager <command>\n\
          \n\
          commands:\n\
          \x20 sinks | sources\n\
@@ -34,15 +32,22 @@ fn usage() -> ! {
          \x20 set-default-sink <name> | set-default-source <name>\n\
          \x20 volume get|set|adjust <sink> [value]\n\
          \x20 mute get|set <sink> [on|off]\n\
-         \x20 suspend <on|off>"
-    );
+         \x20 suspend <on|off>";
+
+fn usage() -> ! {
+    eprintln!("{USAGE}");
     std::process::exit(2);
+}
+
+fn help() -> ! {
+    println!("{USAGE}");
+    std::process::exit(0);
 }
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.iter().any(|a| a == "--help" || a == "-h") {
-        usage();
+        help();
     }
     let mgr = AudioManager::new();
     let Some(cmd) = args.first().map(String::as_str) else {

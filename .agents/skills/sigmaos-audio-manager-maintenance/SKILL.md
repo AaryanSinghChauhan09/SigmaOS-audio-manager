@@ -1,6 +1,6 @@
 ---
 name: sigmaos-audio-manager-maintenance
-description: Maintain SigmaOS-audio-manager (system): Audio manager for SigmaOS SigmaOS-native component
+description: "Maintain SigmaOS-audio-manager (system): Audio manager for SigmaOS SigmaOS-native component"
 ---
 
 # SigmaOS-audio-manager Maintenance & Parity Skill

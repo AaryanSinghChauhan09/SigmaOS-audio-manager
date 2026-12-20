@@ -1,6 +1,6 @@
 # SigmaOS-audio-manager
 
-Audio manager for SigmaOS SigmaOS-native component
+sigmaos-audio-manager — PipeWire/PulseAudio control via pactl.
 
 ## Overview
 

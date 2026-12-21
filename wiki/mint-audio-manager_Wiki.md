@@ -1,10 +1,10 @@
 # SigmaOS-audio-manager Component Wiki
 
-Audio manager for SigmaOS SigmaOS-native component
+sigmaos-audio-manager — PipeWire/PulseAudio control via pactl
 
 ## Component contract
 
-- **Provides:** component
+- **Provides:** `sigmaos-audio-manager`
 - **Depends on:** SigmaOS-system
 - **Maturity:** Implemented
 - **Language:** rust

@@ -3,7 +3,7 @@ name = "SigmaOS-audio-manager"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "SigmaOS mint-audio-manager component"
+description = "sigmaos-audio-manager — PipeWire/PulseAudio control via pactl"
 
 [lib]
 name = "sigmaos_audio_manager"

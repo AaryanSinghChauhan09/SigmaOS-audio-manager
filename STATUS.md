@@ -4,7 +4,7 @@
 
 ## 1. Current Working Status
 
-- **Description:** sigmaos-audio-manager — PipeWire/PulseAudio control via pactl
+- **Description:** PipeWire/PulseAudio control via pactl
 - **Working State:** **Implemented & Tested**
 - **Component Metadata:** Name `SigmaOS-audio-manager` · Version `0.1.0` · Kind `audio_manager` · Category `Utilities`
 - **Declared Maturity:** `Implemented` | **Active Registry (`COMPONENTS-ACTIVE.toml`):** No

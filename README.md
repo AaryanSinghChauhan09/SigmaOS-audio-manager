@@ -1,6 +1,6 @@
 # SigmaOS-audio-manager
 
-- **Description:** sigmaos-audio-manager — PipeWire/PulseAudio control via pactl
+- **Description:** PipeWire/PulseAudio control via pactl
 - **Language:** rust · **Maturity:** Implemented
 - **Implementation:** Rust crate — 2 source file(s), ~446 non-empty LOC
 - **Tests:** `tests/` present

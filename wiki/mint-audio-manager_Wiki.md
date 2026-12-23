@@ -1,6 +1,6 @@
 # SigmaOS-audio-manager Component Wiki
 
-sigmaos-audio-manager — PipeWire/PulseAudio control via pactl
+PipeWire/PulseAudio control via pactl
 
 ## Component contract
 

@@ -1,10 +1,10 @@
 # SigmaOS-audio-manager
 
-sigmaos-audio-manager — PipeWire/PulseAudio control via pactl.
+PipeWire/PulseAudio control via pactl.
 
 ## Overview
 
-`SigmaOS-audio-manager` — sigmaos-audio-manager — PipeWire/PulseAudio control via pactl. It follows the fleet-wide
+`SigmaOS-audio-manager` — PipeWire/PulseAudio control via pactl. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, AAA-tested code, and SigmaOS identity only.
 

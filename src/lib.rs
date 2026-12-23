@@ -209,6 +209,11 @@ pub fn parse_volume(text: &str) -> Result<u32, AudioError> {
 mod tests {
     use super::*;
 
+    use std::sync::Mutex;
+
+    // Tests mutate process env vars; serialize them.
+    static ENV_LOCK: Mutex<()> = Mutex::new(());
+
     #[test]
     fn test_parse_short_sinks() {
         let text = "55\talsa_output.pci-0000_00_1f.3.analog-stereo\tmodule-alsa-card.c\ts16le 2ch 48000Hz\tSUSPENDED\n56\talsa_output.pci-0000_01_00.1.hdmi-stereo\tmodule-alsa-card.c\ts16le 2ch 48000Hz\tIDLE\n";
@@ -238,6 +243,7 @@ mod tests {
 
     #[test]
     fn test_backend_not_found() {
+        let _g = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         std::env::set_var("SIGMAOS_PACTL", "/nonexistent/pactl");
         let m = AudioManager::new();
         assert!(matches!(m.sinks(), Err(AudioError::BackendNotFound)));
@@ -246,6 +252,7 @@ mod tests {
 
     #[test]
     fn test_volume_range_validation() {
+        let _g = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         std::env::set_var("SIGMAOS_PACTL", "/bin/true");
         let m = AudioManager::new();
         assert!(m.set_sink_volume("x", 200).is_err());

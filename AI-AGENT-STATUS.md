@@ -7,7 +7,7 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 ## Current working status
 
 - **Component:** SigmaOS-audio-manager
-- **Description:** sigmaos-audio-manager — PipeWire/PulseAudio control via pactl
+- **Description:** PipeWire/PulseAudio control via pactl
 - **Implementation:** Rust — 3 source file(s), ~460 LOC + 1 shell script(s), ~78 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** `tests/` present · **CI workflows:** 3

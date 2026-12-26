@@ -2,7 +2,7 @@
 
 - **Description:** PipeWire/PulseAudio control via pactl
 - **Language:** rust · **Maturity:** Implemented
-- **Implementation:** Rust crate — 2 source file(s), ~446 non-empty LOC
+- **Implementation:** Rust crate — 2 source file(s), ~453 non-empty LOC
 - **Tests:** `tests/` present
 - **Provides:** `sigmaos-audio-manager`
 - **Depends on:** `SigmaOS-system`
@@ -69,7 +69,3 @@ rather than hand-editing._
 - [SigmaOS](https://github.com/AaryanSinghChauhan09/SigmaOS) — fleet connector & registry
 - [SigmaOS-meta](https://github.com/AaryanSinghChauhan09/SigmaOS-meta) — fleet status & agent guide
 - [SigmaOS-ISO](https://github.com/AaryanSinghChauhan09/SigmaOS-ISO) — bootable images + installers
-
-## Depends on
-
-- [SigmaOS-system](https://github.com/AaryanSinghChauhan09/SigmaOS-system) — Base system orchestration, process supervision, and resource management

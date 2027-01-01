@@ -89,7 +89,7 @@ Section: utils
 Priority: optional
 Depends: libc6
 Description: PipeWire/PulseAudio control via pactl
- PipeWire/PulseAudio control via pactl
+ SigmaOS component: PipeWire/PulseAudio control via pactl
 CTL
 
 PKG_DESC="$(sed -n 's/^Description: //p' "${STAGE}/DEBIAN/control" | head -1)"

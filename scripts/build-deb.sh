@@ -61,7 +61,7 @@ trap 'rm -rf "$STAGE"' EXIT
 mkdir -p "${STAGE}/DEBIAN" \
          "${STAGE}/usr/bin" \
          "${STAGE}/usr/share/doc/sigmaos-audio-manager"
-install -m 755 "target/${TARGET_SUBDIR}${PROFILE}/SigmaOS_audio_manager" \
+install -m 755 "target/${TARGET_SUBDIR}${PROFILE}/SigmaOS-audio-manager" \
         "${STAGE}/usr/bin/sigmaos-audio-manager"
 install -m 644 debian/copyright \
         "${STAGE}/usr/share/doc/sigmaos-audio-manager/copyright"

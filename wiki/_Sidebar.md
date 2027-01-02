@@ -1,6 +1,7 @@
 ## SigmaOS-audio-manager
 
 - [Home](Home.md)
+- [Development-Plan](Development-Plan.md) — SigmaOS-audio-manager — Development Plan
 - [mint-audio-manager_Wiki](mint-audio-manager_Wiki.md) — SigmaOS-audio-manager Component Wiki
 - [Regression-matrix](Regression-matrix.md) — SigmaOS-SigmaOS-audio-manager — Regression Matrix
 - [SIGMAOS-AUDIO-MANAGER_Wiki](SIGMAOS-AUDIO-MANAGER_Wiki.md) — SigmaOS-SigmaOS-audio-manager Component Wiki
